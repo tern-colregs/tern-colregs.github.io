@@ -54,11 +54,12 @@ function links() {
     (hostname.endsWith('.github.io')
       ? 'https://github.com/' + hostname.split('.')[0] + '/' + (pathname.split('/')[1] || hostname)
       : '')
-  if (repo) byId<HTMLAnchorElement>('code-link').href = repo
-  else byId('code-link').hidden = true
-  if (import.meta.env.VITE_PAPER_URL)
-    byId<HTMLAnchorElement>('paper-link').href = import.meta.env.VITE_PAPER_URL
-  else byId('paper-link').hidden = true
+  const code = byId<HTMLAnchorElement>('code-link')
+  if (repo) code.href = repo
+  code.hidden = !repo                                        // the links start hidden in index.html: shown only when they have a target
+  const paper = byId<HTMLAnchorElement>('paper-link')
+  if (import.meta.env.VITE_PAPER_URL) paper.href = import.meta.env.VITE_PAPER_URL
+  paper.hidden = !import.meta.env.VITE_PAPER_URL
 }
 function play(on: boolean) {
   playing = on
