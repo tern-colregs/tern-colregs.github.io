@@ -2139,10 +2139,31 @@ body.quiet #prediction-note:hover :is(#when, #why, #gap-title, .forecast-pick) {
 body.quiet #prediction-note:hover #why {
   margin: 0.5em 0 1em;
 }
+/* One column: title, decision time, explanation, distances. The time opens on its own line under the title, and
+   only the close button sits in the corner, so the two never share a line whatever the title length. */
 body.quiet #prediction-note {
+  display: flex;
+  flex-direction: column;
   padding-top: 12px;
 }
-body.quiet #prediction-note .row {
+body.quiet #prediction-note :is(.row, #forecast-text) {
+  display: contents;
+}
+body.quiet #prediction-note :is(#when, #forecast-text > *, .forecast-pick) {
+  flex: none;
+  order: 2;
+}
+body.quiet #prediction-note #forecast-title {
+  order: 0;
+  padding-right: 30px;
+}
+body.quiet #prediction-note #when {
+  order: 1;
+}
+body.quiet #prediction-note:hover #when {
+  margin-top: 4px;
+}
+body.quiet #close-forecast {
   position: absolute;
   top: 6px;
   right: 10px;
