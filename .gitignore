@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.vite/
+.tmp/
+__pycache__/
+*.log
+.env*
+.DS_Store
+Thumbs.db
+/TERN.html
+/TERN_Page-static.zip
+
+# local snapshots
+backups/

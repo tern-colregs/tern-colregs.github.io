@@ -1,0 +1,31 @@
+% tableS1: made by tables.py from the result files of the run; do not edit by hand
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l r r r r r r r r r r r@{}}
+\toprule
+ & \multicolumn{4}{c}{Closest distance of the whole scene} & \multicolumn{2}{c}{Passing side (\%)} & \multicolumn{3}{c}{Track of a controlled ship} & \multicolumn{2}{c}{Commands} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}\cmidrule(lr){8-10}\cmidrule(l){11-12}
+Method & $<0.1$ (\%) & $<0.3$ (\%) & median & lowest 10\,\% & as the crews & completed & to the record & progress & offset & per ship & again (\%) \\
+\midrule
+\textit{Replay: the method steers the own ship (2{,}222 encounters)} &  &  &  &  &  &  &  &  &  &  &  \\
+\quad Crews (record) & 0.5 & 12.2 & 0.517 & 0.230 & 100.0 & 100.0 & 0.000 & 0.991 & 0.222 & -- & -- \\
+\quad TERN & 0.3 & 12.7 & 0.529 & 0.218 & 91.4 & 79.0 & 0.307 & 0.991 & 0.202 & 0.49 & 0.3 \\
+\quad Neural network & 0.2 & 16.0 & 0.500 & 0.204 & 92.7 & 80.7 & 0.264 & 0.993 & 0.185 & 0.62 & 1.2 \\
+\quad COLREGs-VO & 2.0 & 15.2 & 0.460 & 0.178 & 90.0 & 70.9 & 0.298 & 0.984 & 0.142 & 2.48 & 3.0 \\
+\quad VO primitives & 1.4 & 24.2 & 0.448 & 0.160 & 90.1 & 71.7 & 0.328 & 0.987 & 0.175 & 7.40 & 25.2 \\
+\quad ISM & 5.6 & 29.2 & 0.434 & 0.089 & 92.4 & 79.5 & 0.249 & 0.993 & 0.055 & 0.54 & 2.5 \\
+\quad HB-PVO & 1.7 & 4.7 & 1.197 & 0.277 & 77.5 & 64.7 & 2.095 & 0.758 & 1.875 & 3.62 & 5.9 \\
+\quad Plan kept & 7.5 & 32.8 & 0.414 & 0.068 & 93.0 & 79.0 & 0.238 & 1.000 & 0.002 & 0.00 & 0.0 \\
+\addlinespace[3pt]
+\textit{Closed loop: the method steers every controlled ship (2{,}072 encounters)} &  &  &  &  &  &  &  &  &  &  &  \\
+\quad Crews (record) & 0.8 & 16.9 & 0.459 & 0.204 & 100.0 & 100.0 & 0.000 & 0.992 & 0.285 & -- & -- \\
+\quad TERN & 0.4 & 17.2 & 0.469 & 0.195 & 89.6 & 74.8 & 0.362 & 0.994 & 0.132 & 0.33 & 0.2 \\
+\quad Neural network & 0.5 & 22.5 & 0.428 & 0.179 & 90.6 & 76.7 & 0.343 & 0.994 & 0.158 & 0.60 & 1.5 \\
+\quad COLREGs-VO & 2.7 & 21.3 & 0.408 & 0.152 & 88.2 & 65.8 & 0.360 & 0.990 & 0.097 & 1.83 & 3.1 \\
+\quad VO primitives & 1.2 & 31.4 & 0.381 & 0.155 & 87.8 & 69.2 & 0.391 & 0.989 & 0.129 & 6.46 & 24.2 \\
+\quad ISM & 9.2 & 41.2 & 0.337 & 0.060 & 88.8 & 74.1 & 0.332 & 0.994 & 0.043 & 0.47 & 2.6 \\
+\quad HB-PVO & 3.0 & 10.8 & 0.843 & 0.156 & 78.4 & 64.3 & 2.059 & 0.752 & 1.699 & 4.36 & 12.1 \\
+\quad Plan kept & 12.8 & 48.5 & 0.307 & 0.040 & 89.6 & 73.2 & 0.324 & 1.000 & 0.002 & 0.00 & 0.0 \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}
+{\footnotesize\raggedright Whole scene: the smallest closest distance over every pair with a controlled ship (nmi); lowest 10\,\%: mean of the lowest tenth of the runs. Passing side: pairs within 1 nmi if every controlled ship keeps its plan; as the crews: share passed on the side of the record; completed: share of the passages the crews completed that the run completes on the same side. To the record: discrete Fr\'echet distance to the recorded track (nmi). Progress: distance made good along the plan course over plan speed times time. Offset: largest distance from the plan line (nmi). Per ship: changes of the command in force; again: ships that leave the plan a second time after a return. -- : the record holds no commands. Intervals: Figure S1.\par}
