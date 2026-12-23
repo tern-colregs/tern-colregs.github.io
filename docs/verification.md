@@ -1,57 +1,57 @@
-# 数据与验收说明
+# Data and verification notes
 
-## 案例来源
+## Case sources
 
-本项目只展示下列两例，案例编号及主运行与论文 `figures_tern` 的图相匹配。研究侧来源为 `output/full/showcase/package/data` 中相应目录。旧版 `whitecap_showcase/data` 存在同名异例，更新时应对照会遇编号。
+This project shows only the two cases below. Their case numbers and main runs match the figures in the paper's `figures_tern`. The research-side source is the corresponding directories in `output/full/showcase/package/data`. The older `whitecap_showcase/data` contains different cases under the same names, so check the encounter number when updating.
 
-| 案例 | 会遇编号 | 主运行 | 受控船 / 记录船 | 步长 | 主船避让 / 恢复 |
+| Case | Encounter number | Main run | Controlled / recorded ships | Step | Main ship avoidance / return |
 | --- | --- | --- | --- | --- | --- |
-| M12 | 2026-08-25#354 | agent2 | 5 / 11 | 30 秒 | 第 5 / 54 步 |
-| O09 | 2026-09-01#406 | agent1 | 1 / 16 | 30 秒 | 第 64 / 141 步 |
+| M12 | 2026-08-25#354 | agent2 | 5 / 11 | 30 s | Step 5 / 54 |
+| O09 | 2026-09-01#406 | agent1 | 1 / 16 | 30 s | Step 64 / 141 |
 
-M12 重放多船闭环，O09 重放单船。每个案例均按原随机种子重放 5 次。共 2,870 条受控船决策步记录，16 条避让指令。避让时刻、偏航角及恢复时刻与日志逐项对齐。每条指令在原动作平面取当前航速档，每 5° 取一个航向。导出后与原 `planes.npz` 逐项比对，M12 的 407 项和 O09 的 185 项间距及合规标记均一致。
+M12 replays a multi-ship closed loop, and O09 replays a single ship. Each case is replayed 5 times with the original random seeds. In total there are 2,870 decision-step records of controlled ships and 16 avoidance commands. Avoidance times, turn angles and return times match the log item by item. For each command, the current speed level is taken from the original action plane, with one course every 5°. After export, the data were compared item by item with the original `planes.npz`. All 407 gaps and compliance flags for M12 and all 185 for O09 agree.
 
-原始数据的平面坐标以米表示，x 向东，y 向北。渲染映射为 (x, 0, −y)。前端位置按航向和速度向量作三次 Hermite 插值。记录船显示 AIS 艏向，报告无可用艏向时回退航迹向，跨 360° 先展开角度。船舶没有观测记录的时段不补造轨迹。
+Planar coordinates in the source data are in metres, with x to the east and y to the north. The rendering maps them to (x, 0, −y). The front end interpolates positions with cubic Hermite curves from the course and speed vectors. Recorded ships show the AIS heading and fall back to the course over ground when no heading is reported. Angles are unwrapped before interpolating across 360°. No track is invented for periods in which a ship has no observations.
 
-三维标尺连接对当前限制目标重算的两个 CPA 船位，读数取 `d_m / 1852`。指令日志中的最小间距针对全部相关船舶，来源和精度均有区别。M12 主运行的图示为 0.06 → 0.62 海里，日志新指令最小间距约 0.60 海里。O09 主运行的图示为 0.22 → 0.60 海里，日志约 0.57 海里。导出器按日志和全船重算值检查误差，两例最大绝对差分别为 0.0287 和 0.0425 海里，阈值为 0.05 海里。0.3 海里仅用作数值阈值。
+The 3D scale line connects the two CPA positions recomputed for the current limiting target, and its reading is `d_m / 1852`. The minimum gap in the command log covers all relevant ships, so its source and precision differ. For the M12 main run, the figure shows 0.06 → 0.62 nmi, while the logged minimum gap of the new command is about 0.60 nmi. For the O09 main run, the figure shows 0.22 → 0.60 nmi, while the log gives about 0.57 nmi. The exporter checks the error between the log and the value recomputed over all ships. The largest absolute differences in the two cases are 0.0287 and 0.0425 nmi, against a tolerance of 0.05 nmi. The value 0.3 nmi is used only as a numerical threshold.
 
-船型外观是示意。货船按长度映射为集装箱船或散货船，200 米为分界。集装箱船以 280 米为界分别布置集装箱、驾驶楼和烟囱，主船船身使用虚构的 TERN 字样。M12 的 R11 和 O09 的 R7、R14 在案例及 AIS 静态表里均缺少长宽，沿用原导出器 30 米默认船长和 L/6.5 估算船宽，数据及界面都标明估算。模型、甲板设备、涂装、天气与尾流由本项目生成。未使用第三方船舶模型、船名或品牌。各船平面轨迹与姿态渲染分离。
+Ship appearance is illustrative. Cargo ships are mapped by length to container ships or bulk carriers, divided at 200 metres. Container ships use different arrangements of containers, bridge and funnel on either side of 280 metres, and the main ship carries fictional TERN lettering on its hull. R11 in M12 and R7 and R14 in O09 have no length or beam in either the case or the AIS static table. They keep the original exporter's default length of 30 metres and estimated beam of L/6.5, and both the data and the interface mark them as estimated. Models, deck equipment, liveries, weather and wakes were created for this project. No third-party ship models, ship names or brands are used. Each ship's planar track is kept separate from the rendering of its attitude.
 
-## 决策面板
+## Decision panel
 
-查表与分支顺序依据 apagent 的 `src/apagent/agent.py` 中的 `Policy.when`、`Policy.back`、`decide`、`select`、`check`。页面使用已经记录的规则分支与抽取值，播放和拖动时间轴均不会再次抽取随机数。重新导出前后，两个案例原有字段逐项相等。
+The table lookups and branch order follow `Policy.when`, `Policy.back`, `decide`, `select` and `check` in apagent's `src/apagent/agent.py`. The page uses the rule branches and drawn values already recorded, and neither playback nor dragging the timeline draws new random numbers. All original fields of the two cases are identical before and after the re-export.
 
-- `h_dcpa_bin`、`h_tcpa_bin` 和 `b_plan_bin` 记录四舍五入前的分格，索引从 0 开始，−1 表示该步不显示选中格。表 H 为 13 行 7 列，最后一行从 1.5 海里开始，横轴最后一个 30 分钟刻度对应模型的 30.01 分钟边界。比例按原始分格等宽显示。表 B 为 8 行 2 列，列按恢复计划后最近点是否已过划分。
-- 构建逐步校验表 H 扣除背景率且以零为下限后的概率、表 B 的请求概率、四个分支的优先顺序以及恢复被拒的条件。框选格由记录的行列号决定。浏览器测试另检查边界刻度和高亮框是否贴合单元格、M12 的发令与恢复、O09 的恢复被拒和末行时间取整边界。
-- 页面只显示指令时刻的采样候选和日志结果，无法根据稀疏样本复算完整动作平面。命令选择的优先顺序及回退逻辑由研究侧执行。两个案例没有触发紧急分支。
+- `h_dcpa_bin`, `h_tcpa_bin` and `b_plan_bin` record the bins before rounding. Indices start at 0, and −1 means no cell is highlighted at that step. Table H has 13 rows and 7 columns. Its last row starts at 1.5 nmi, and the final 30-minute tick on the horizontal axis corresponds to the model's 30.01-minute boundary. Cells are drawn at equal width following the original bins. Table B has 8 rows and 2 columns, with the columns split by whether the closest point after resuming the plan has passed.
+- The build checks, step by step, the table H probability after subtracting the background rate with a lower bound of zero, the table B request probability, the priority order of the four branches and the conditions for rejecting a return. The highlighted cell is set by the recorded row and column. Browser tests also check that boundary ticks and the highlight box align with the cells, the commands and return in M12, the rejected return in O09, and the last row and time-rounding boundaries.
+- The page shows only the sampled candidates at command times and the logged results. The full action plane cannot be recomputed from the sparse samples. The priority order of command selection and its fallback logic are executed on the research side. Neither case triggers the urgent branch.
 
-## 研究结果
+## Research results
 
-`data/replay.json` 从 `output/full/scene_metrics/summary.json` 的 `sets.replay` 提取三种方法的数据。使用 `tern_figures/out/tab/tableS1.tex` 中 Replay 部分对照 2,222 次会遇的四项统计。每次构建逐个比对舍入后的 12 个数值。这个总体样本与网站展示的两个个案分开统计。
+`data/replay.json` takes the data for the three methods from `sets.replay` in `output/full/scene_metrics/summary.json`. The Replay part of `tern_figures/out/tab/tableS1.tex` is used to check the four statistics over 2,222 encounters. Every build compares the 12 rounded values one by one. This overall sample is reported separately from the two individual cases shown on the site.
 
-## 本机验证
+## Verification on the local machine
 
-可查看[首屏](view.jpg)、[打开分析浮窗后的同一机位](analysis.jpg)、[清晨斜光](morning.jpg)、[预测最近距离](cpa.jpg)和[决策面板](decision.jpg)的实测截图（1600 × 900，2026-12-23 重拍）。
+Screenshots of the running page are available for the [opening view](view.jpg), the [same view with the analysis panel open](analysis.jpg), [low-angle dawn light](morning.jpg), the [predicted closest distance](cpa.jpg) and the [decision panel](decision.jpg) (1600 × 900, retaken on 2026-12-23).
 
-- 浏览器测试另检查：开关 ECDIS、预测、分析和帮助时底栏各元素位置不变；I 键切换简洁与详细模式；U 键切换 ECDIS 北向上与船首向上；回放换步时分析面板原位更新、鼠标下的元素保持不变。
+- Browser tests also check that the elements of the bottom bar keep their positions when ECDIS, the forecast, the analysis and the help are opened or closed, that the I key switches between simplified and detailed modes, that the U key switches ECDIS between north up and head up, and that the analysis panel updates in place between replay steps while the element under the pointer stays the same.
 
-- 浏览器测试覆盖 GitHub Pages 子路径 `/TERN_Page/` 和断网的本地 `TERN.html`，包括两个案例、跟随船、机位、暂停静帧、光照切换、转向前后距离、候选扇面、图表、390 × 844 移动布局和无 WebGL2 的二维降级。
-- Analysis 在同一浮窗显示 H、D、B 和分支箭头。浏览器测试检查 91 个 H 分格、5 个 D 目标与 16 个 B 分格同屏显示，表格没有遮挡汇合箭头。测试覆盖保持航向、普通转向、恢复请求通过与被拒绝。
-- 设为 60 倍速，从 00:48 开始在 1366 × 768、1920 × 1080 和 390 × 844 各取 85 帧。修改前，计时区内容宽度变化让 1920 × 1080 下的轨道左端移动约 14.84 像素。改为固定宽度和等宽数字后，三组轨道左端与宽度的极差均为 0，按滑块实际行程计算的位置无倒退。
-- 在 1024 × 720、1280 × 720、1366 × 768、1440 × 900 和 1920 × 1080 下，同时打开转向对比和分析窗口，遍历 16 条避让指令的两种航迹。160 个状态下，两船标注和最近距离读数均位于窗口及回放控件之外。
-- 在暂停的船尾机位对比开启 Analysis 前后 806 × 500 像素的无控件区域，像素完全一致。测试还比较了浮窗开关前后的相机矩阵、轨道中心、顶部和底部控件位置、决策俯视图中的最近距离标签位置，以及二维降级模式的整张画布。
-- 对比修改前后的 M12 首段。以原船尾正后方机位和 15 倍速播放，在 1366 × 768 的 WebGL 帧上按固定 1/60 秒步长取样，跳过前 4 帧后比较 60 对相邻帧。左下角起算 (50, 80) 的 340 × 180 纯海面区域内，按 RGB 权重 0.2126、0.7152、0.0722 计算的亮度平均绝对变化从 17.46 降至 3.00（0–255）。这衡量该区域的帧间变化，包含波浪运动，不能代表所有光照、位置和设备的闪烁程度。
-- 对所有运行和可跟随船，在三维航迹每段的 1/4、1/2、3/4 处比较已走航迹终点与同一时刻船位的平面距离。TERN 和保持计划模式复用 5 秒积分分段，误差小于 0.000001 米。Recorded 模式改为每秒取样，两个案例中最大抽样误差分别约为 0.0344 米和 0.0143 米。该测试仅评价航迹绘制与船位插值的一致性。原计划航向虚线固定在出发点，不参与此项比较。
-- 每个相邻样本区间内取一个时刻，独立使用等价三次 Bézier 公式交叉验证页面的插值函数。共 5,380 项，分量误差小于 0.000001 米。该测试验证插值实现，不估计原始 AIS 测量误差。
-- 本机 Chrome 无头模式、RTX 3080 Ti Laptop GPU，播放中的船尾、预测及候选扇面在 1080p 和 1440p 的单次采样为 98–100 fps。模拟 10 Mbps、70 ms 延迟且禁用缓存时，首帧约 3.1 秒。结果随设备及网络而变化，未覆盖真实手机硬件和投影设备。
-- 检查 3840 × 2160 和 7680 × 4320 两种离屏 PNG，检查分块及完整构图，当前视口尺寸保持不变。
-- 4K、8K 输出使用独立分块渲染目标。两个尺寸均可用，实际耗时和内存需求取决于设备。
+- Browser tests cover the GitHub Pages subpath `/TERN_Page/` and the local `TERN.html` without a network connection. They include both cases, the followed ship, cameras, paused still frames, lighting changes, distances before and after a turn, the candidate fan, charts, the 390 × 844 mobile layout and the 2D fallback without WebGL2.
+- Analysis shows H, D, B and the branch arrows in one panel. Browser tests check that 91 H cells, 5 D targets and 16 B cells are visible on the same screen and that the tables do not cover the merging arrows. The tests cover holding course, ordinary turns, and return requests that are accepted and rejected.
+- At 60× speed, starting from 00:48, 85 frames were sampled at each of 1366 × 768, 1920 × 1080 and 390 × 844. Before the change, the varying width of the clock text moved the left end of the track by about 14.84 pixels at 1920 × 1080. With a fixed width and tabular figures, the range of the track's left end and width is 0 in all three groups, and positions computed from the slider's actual travel never move backwards.
+- At 1024 × 720, 1280 × 720, 1366 × 768, 1440 × 900 and 1920 × 1080, the turn comparison and analysis panels were opened together and both tracks of all 16 avoidance commands were stepped through. In all 160 states, the labels of the two ships and the closest-distance reading stay clear of the panels and the replay controls.
+- With the stern camera paused, an 806 × 500 pixel area without controls was compared before and after opening Analysis, and the pixels are identical. The tests also compare the camera matrix, orbit centre, positions of the top and bottom controls, the position of the closest-distance label in the top-down decision view, and the whole canvas of the 2D fallback mode before and after panels are toggled.
+- The first section of M12 was compared before and after the change. Using the original camera directly above and behind the stern at 15× speed, WebGL frames at 1366 × 768 were sampled at a fixed step of 1/60 s, and 60 pairs of adjacent frames were compared after skipping the first 4 frames. In a 340 × 180 area of open sea starting at (50, 80) from the bottom-left corner, the mean absolute change in luminance, computed with RGB weights 0.2126, 0.7152 and 0.0722, fell from 17.46 to 3.00 (0–255). This measures frame-to-frame change in that area, including wave motion, and does not represent the level of flicker under all lighting, positions and devices.
+- For all runs and all ships that can be followed, the planar distance between the end of the travelled track and the ship's position at the same time was compared at 1/4, 1/2 and 3/4 of each 3D track segment. The TERN and keep-plan modes reuse the 5-second integration segments, and the error is below 0.000001 metres. The Recorded mode samples once per second, and the largest sampling errors in the two cases are about 0.0344 metres and 0.0143 metres. This test only assesses the consistency between track drawing and position interpolation. The dashed line of the original planned course is fixed at the starting point and is not part of this comparison.
+- One time was taken within each interval between adjacent samples, and the page's interpolation function was cross-checked independently with the equivalent cubic Bézier formula. Over 5,380 checks, the component error is below 0.000001 metres. This test verifies the interpolation code and does not estimate the measurement error of the raw AIS data.
+- In headless Chrome on the local machine with an RTX 3080 Ti Laptop GPU, single measurements of the stern view, forecast and candidate fan during playback gave 98–100 fps at 1080p and 1440p. With a simulated 10 Mbps connection, 70 ms latency and the cache disabled, the first frame took about 3.1 seconds. Results vary with device and network, and real phone hardware and projectors were not covered.
+- Offscreen PNGs at 3840 × 2160 and 7680 × 4320 were checked for tiling and complete composition, and the current viewport size stays unchanged.
+- 4K and 8K output uses separate tiled render targets. Both sizes work, and the actual time and memory needed depend on the device.
 
-## 可选的源数据刷新
+## Optional source data refresh
 
-站点构建、部署和浏览均只读取项目内的快照。重做科研仿真和读取未公开的原始 AIS 需要原研究环境，仅刷新数据时使用。原始 AIS、船舶标识对应表和模型参数文件未包含在公开站点中。
+Building, deploying and viewing the site only read the snapshots inside the project. Rerunning the research simulations and reading the unpublished raw AIS data require the original research environment, which is needed only to refresh the data. The public site does not include the raw AIS data, the ship identifier mapping or the model parameter files.
 
-在已安装科研依赖的 Python 环境中运行以下命令，`SOURCE` 为可信科研项目的路径，其中配置文件应指向有权限使用的完整原始数据集。
+Run the following commands in a Python environment with the research dependencies installed. `SOURCE` is the path to a trusted copy of the research project, whose configuration file should point to the complete original dataset that you are permitted to use.
 
 ```sh
 python -B tools/export_scene.py --source SOURCE --case M12 --format both
@@ -60,8 +60,8 @@ python -B tools/refresh_results.py --source SOURCE
 pnpm build
 ```
 
-导出器改编自 apagent 项目，见 [MIT 许可](apagent-LICENSE.txt)。字体与开源前端组件的许可文本位于 `public/licenses`。
+The exporter is adapted from the apagent project; see its [MIT License](apagent-LICENSE.txt). License texts for the fonts and open-source front-end components are in `public/licenses`.
 
-## 数据来源与发布
+## Data source and release
 
-轨迹衍生自丹麦历史 AIS 数据。来源见[丹麦海事局](https://www.dma.dk/safety-at-sea/navigational-information/ais-data)及[丹麦应急管理局 AIS 说明](https://www.brs.dk/da/om-os/organisation/sikre-farvande/ais-data/)。官方说明涉及免费历史数据访问及公共部门信息再利用。此次未找到专门写明可公开再分发这些衍生轨迹的独立许可证，公开前应确认适用条款。
+The tracks are derived from Danish historical AIS data. For the source, see the [Danish Maritime Authority](https://www.dma.dk/safety-at-sea/navigational-information/ais-data) and the [Danish Emergency Management Agency's AIS page](https://www.brs.dk/da/om-os/organisation/sikre-farvande/ais-data/). The official pages cover free access to historical data and the reuse of public-sector information. No separate license that explicitly permits public redistribution of these derived tracks was found, so the applicable terms should be confirmed before release.

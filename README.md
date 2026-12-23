@@ -1,100 +1,100 @@
 # TERN
 
-TERN 论文的独立交互主页。页面以船舶会遇为主画面，可播放实际记录和仿真航迹、比较转向前后的预测距离，并在同一张流程图里跟踪 H、D、B 三张决策表。界面使用英文。
+Standalone interactive page for the TERN paper. The page centres on ship encounters. It plays recorded and simulated tracks, compares the predicted distance with and without a turn, and follows the three decision tables H, D and B in a single flow chart. The interface is in English.
 
-![M12 首屏](docs/view.jpg)
+![M12 opening view](docs/view.jpg)
 
-[同一机位打开分析面板](docs/analysis.jpg) · [晨光](docs/morning.jpg) · [大型集装箱船](docs/large.jpg) · [散货船](docs/bulk.jpg) · [油轮](docs/tanker.jpg)
+[Same view with the analysis panel open](docs/analysis.jpg) · [Dawn light](docs/morning.jpg) · [Large container ship](docs/large.jpg) · [Bulk carrier](docs/bulk.jpg) · [Tanker](docs/tanker.jpg)
 
-界面默认只显示图形和关键数字，小字说明在鼠标停留处显示。按 **I** 或右上角的细节按钮可一次显示全部文字。
+By default the interface shows only graphics and key figures, and smaller captions appear on hover. Press **I** or the detail button at the top right to show all text at once.
 
-## 现场演示
+## Live demo
 
-双击 `TERN.html`，用右上角的全屏按钮进入演示。默认选中 Multi-ship Control、TERN 2、S1，画面暂停在船尾正后上方。下面的数值在简洁模式下需悬停查看，讲解时可先按 **I** 显示全部文字。
+Double-click `TERN.html` and use the full-screen button at the top right to start presenting. Multi-ship Control, TERN 2 and S1 are selected by default, and the view is paused directly above and behind the stern. In the simplified mode the values below appear only on hover, so you may want to press **I** first to show all text.
 
-1. 点 **Next decision**，画面暂停在 02:30。S1 正在追越 R1。维持原航向，两船预计最近相距 0.06 海里。左转 7° 后预计相距 0.62 海里，增加 0.56 海里。
-2. 点 [No turn](docs/cpa.jpg) 和 [7° left](docs/turn.jpg) 切换两种预测。箭头标出船舶行进方向，圆环连线标出最近距离。左侧两项距离都针对 S1 和 R1。
-3. 点 **Analysis** 打开[实时流程图](docs/decision.jpg)，对比卡移到左侧。先看 H 表的高亮框。最近距离低于 0.30 海里，抽取值 5.33% 低于转向阈值 5.62%，于是进入 D 分支。追越的目标间距为 0.53 海里（悬停可见 0.5285）。
-4. 拖动时间轴至 27:00，查看 [B 表的恢复检查](docs/return.jpg)。B 按恢复计划后的间距和相遇状态查表。此时恢复条件通过，底部显示 **Resume plan**。
-5. 切换到 Own-ship Control，再点 **Next decision** 跳至 32:00。[S1 右转 9°](docs/crossing.jpg) 给 R3 让路，预计最近距离从 0.22 海里增至 0.60 海里。拖至 36:00，查看被拒绝的恢复请求。
+1. Click **Next decision**. The view pauses at 02:30. S1 is overtaking R1. If it holds its course, the predicted closest distance between the two ships is 0.06 nmi. After a 7° turn to port the predicted distance is 0.62 nmi, an increase of 0.56 nmi.
+2. Click [No turn](docs/cpa.jpg) and [7° left](docs/turn.jpg) to switch between the two predictions. Arrows mark each ship's direction of travel, and the line between the rings marks the closest distance. Both distances on the left refer to S1 and R1.
+3. Click **Analysis** to open the [live flow chart](docs/decision.jpg). The comparison card moves to the left. Start with the highlighted cell in table H. The closest distance is below 0.30 nmi and the drawn value of 5.33% is below the turn threshold of 5.62%, so the decision enters branch D. The target gap for overtaking is 0.53 nmi (0.5285 on hover).
+4. Drag the timeline to 27:00 to see the [return check in table B](docs/return.jpg). Table B is looked up by the gap after resuming the plan and the encounter state. Here the return conditions are met and the bottom of the panel shows **Resume plan**.
+5. Switch to Own-ship Control and click **Next decision** to jump to 32:00. [S1 turns 9° to starboard](docs/crossing.jpg) to give way to R3, and the predicted closest distance rises from 0.22 nmi to 0.60 nmi. Drag to 36:00 to see a return request that is rejected.
 
-## 独立部署
+## Standalone deployment
 
-将本地生成的 `TERN_Page-static.zip` 解压到静态网站目录，或直接部署 `dist/` 中的全部文件。入口为 `index.html`，资源使用相对路径。两套案例的回放、决策表和精确查表行列号均随站点提供。构建和访问页面时都无需连接 apagent。修改源码后请重新构建并以最新 `dist/` 内容为准。
+Unzip the locally generated `TERN_Page-static.zip` into a static site directory, or deploy all files in `dist/` directly. The entry point is `index.html`, and assets use relative paths. The replays, decision tables and exact table row and column indices for both cases ship with the site. Neither building nor visiting the page requires a connection to apagent. After changing the source, rebuild and treat the latest `dist/` as authoritative.
 
-## 本地运行
+## Running locally
 
-本机可直接双击 `TERN.html` 离线预览。单文件含两套案例、船模、字体及视频，可用 `pnpm offline` 重建。它是本地预览产物，已从 Git 排除。GitHub Pages 使用下方的分文件构建。
+For an offline preview, double-click `TERN.html`. This single file contains both cases, the ship models, fonts and video, and can be rebuilt with `pnpm offline`. It is a local preview artifact and is excluded from Git. GitHub Pages uses the multi-file build described below.
 
-使用 Node.js 24 和 pnpm 11。项目包含全部站点数据、船模、字体依赖锁文件以及降级视频。构建和运行无需原科研仓库、Python、原始 AIS 数据或外部 CDN。
+Use Node.js 24 and pnpm 11. The project includes all site data, ship models, the lockfile covering the font dependencies, and the fallback video. Building and running do not need the original research repository, Python, raw AIS data or an external CDN.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-生产版本使用以下命令。
+For the production version, use these commands.
 
 ```sh
 pnpm build
 pnpm preview
 ```
 
-`pnpm build` 先校验案例、模型和论文表格，再执行类型检查和 Vite 构建。复制 `dist/` 到任意静态 HTTP 服务即可。若本地已有构建产物及 Python，可在本目录运行 `python -m http.server 8000 --bind 127.0.0.1 --directory dist` 并打开 [本机预览](http://127.0.0.1:8000/)。直接双击开发入口 `index.html` 会受到浏览器对模块和数据文件的访问限制。
+`pnpm build` first validates the cases, models and paper table, then runs type checking and the Vite build. Copy `dist/` to any static HTTP server. If you already have a build and Python, you can run `python -m http.server 8000 --bind 127.0.0.1 --directory dist` in this directory and open the [local preview](http://127.0.0.1:8000/). Opening the development entry `index.html` by double-clicking runs into browser restrictions on loading modules and data files.
 
 ## GitHub Pages
 
-将本目录作为仓库根目录，保留 `.github/workflows/pages.yml`、`pnpm-lock.yaml`、`data/` 和 `public/`。`node_modules/`、`dist/`、`.tmp/` 均由 Git 忽略。Pages 的构建来源设为 GitHub Actions。推送到 `main` 后，工作流构建并上传 `dist/`。资源使用相对路径，支持 GitHub Pages 子目录。也可以在 Actions 界面手动触发。
+Use this directory as the repository root and keep `.github/workflows/pages.yml`, `pnpm-lock.yaml`, `data/` and `public/`. Git ignores `node_modules/`, `dist/` and `.tmp/`. Set the Pages build source to GitHub Actions. After a push to `main`, the workflow builds and uploads `dist/`. Assets use relative paths, so GitHub Pages subdirectories are supported. The workflow can also be triggered manually from the Actions tab.
 
-发布前可在仓库的 Actions Variables 设置 `VITE_PAPER_URL` 和 `VITE_CODE_URL`。本地可放入 `.env.local`。未配置时隐藏 Paper。Code 在标准 GitHub Pages 域名上默认指向当前项目仓库，研究代码另设仓库时应把 `VITE_CODE_URL` 设为代码仓库地址。本地未配置时隐藏。论文公开后更新 `VITE_PAPER_URL` 即可。
+Before publishing, you can set `VITE_PAPER_URL` and `VITE_CODE_URL` in the repository's Actions Variables. Locally, put them in `.env.local`. Paper is hidden when its variable is not set. On a standard GitHub Pages domain, Code points to the current project repository by default. If the research code lives in a separate repository, set `VITE_CODE_URL` to that repository's address. Locally, Code is hidden when it is not set. Once the paper is public, update `VITE_PAPER_URL`.
 
-## 浏览与操作
+## Viewing and controls
 
-- 顶部选择案例（地址加 `?case=O09` 可直接进入 O09）、运行（5 次 TERN、人类记录、保持计划）、跟随船和光照。底部显示会遇状态和当前动作，详细模式（**I**）另显示航向和速度。拖动时间轴精确定位，珊瑚色刻线标出跟随船的避让指令，青色刻线标出恢复计划。开关任何浮窗时底栏布局不变。
-- 左下角 **ECDIS** 以跟随船为中心显示周围船舶的 6 分钟航向矢量、计划航线和距离圈，量程自动或手动选择。按 **E** 开关，按 **U** 或左上角圆钮在北向上和船首向上之间切换，选择会被记住。
-- 鼠标移到三维画面或 ECDIS 中的任一船舶，显示固定大小的信息卡：尺寸、艏向、航向航速、距离方位和 CPA/TCPA。
-- **Analysis** 和帮助菜单从右侧浮出，**Forecast** 对比卡在分析面板打开时移到左侧，两者可同时打开。开关浮窗保持机位、缩放和进度。分析面板默认收起。按 **F** 开关同一张流程图，每 30 秒仿真时间原位更新表格、分支箭头和当前结果。高度不足时可在浮窗内滚动。
-- **H** 按会遇类型、预计最近距离和到达最近点的时间查表。亮色表示船员在一个决策步内开始转向的估计比例更高。扣除背景率并以零为下限得到转向阈值。高亮框取自日志记录的原始分格。
-- **D** 标出当前会遇类型的目标间距。普通避让或紧急转向时，优先寻找满足全船间距且对限制船合规的最小转向。
-- **B** 在偏离计划且本步无避让时检查能否恢复计划。只有执行恢复抽取才框选单元格。若恢复后间距比现在更小且低于 0.30 海里，恢复请求会被拒绝。没有触发避让和恢复时，中间箭头直接指向保持航向的结果。
-- 受控船在两个 30 s 记录之间按仿真所用的船舶响应模型积分运动（30 s 指令延迟后的一阶艏向响应与转向率上限、一阶航速响应，5 s 步长），与记录的偏差在 0.3 m 以内。航迹与船位使用相同的运动模型。Recorded 模式沿 AIS 记录插值，每秒取一个点绘制三维航迹。
-- 普通回放中，青色实线沿船位中心走过的路径绘制，前方淡蓝线表示后续回放航迹。浅色虚线从初始位置沿计划航向延伸。恢复计划航向和航速时不会强制驶回这条直线，船位可能与它保持横向间距。预测模式的青色动态虚线从决策位置出发，表示当时选定指令下的预测路径。
-- **Forecast** 在当前机位显示时间上最近的一次避让预测。**Next decision** 跳至下一条避让指令，暂停并切至俯视图。左侧对比卡默认展示转向后的航迹，**Map** 可选自动、维持原航向、候选航向扇面或选定转向。再次播放或拖动至其他时刻时，指令快照收起，继续显示实时航迹。宽度不超过 980 像素时，分析与预测窗口交替显示。
-- 船模按类型区分（集装箱船、散货船、油轮、渔船、巡逻船、客船、帆船、通用小型船），案例主船采用深蓝涂装。集装箱船分为两种尺寸，分别设计了箱位、驾驶楼和烟囱。近景中，跟随船的倒影随水面波纹变化。海天统一光照，近处涌浪和尾流共用波高，水面微波按像素覆盖范围和播放速度过滤。天气、波浪和泡沫是用于展示的视觉模拟，暂停时冻结。
-- 1 号机位在船尾正后上方沿船体中线固定跟随，2 号机位位于驾驶台，3 号机位支持自由操作。在决策俯视图中拖动或缩放即可接管机位。
-- 船模按场景文件的米制长宽缩放，估算值标记为 estimated。远处船舶使用对数深度缓冲，上层建筑不会因深度精度不足而闪烁。
-- 右上角 Daylight / Dawn 切换日光和晨光，地址加 `?light=morning` 可直接开启晨光。无 WebGL2 时，回放改用等比例二维航迹和船位符号。
+- The top bar selects the case, the run (5 TERN runs, the human record, and keeping the plan), the ship to follow and the lighting. The bottom bar shows the encounter state and current action, and the detailed mode (**I**) adds heading and speed. Drag the timeline to reach an exact time. Coral ticks mark avoidance commands of the followed ship, and cyan ticks mark returns to the plan. Opening or closing any floating panel leaves the bottom bar layout unchanged.
+- **ECDIS** at the bottom left is centred on the followed ship and shows 6-minute course vectors of nearby ships, planned routes and range rings. The range is chosen automatically or manually. Press **E** to toggle it, and press **U** or the round button at its top left to switch between north up and head up. The choice is remembered.
+- Hover over any ship in the 3D view or ECDIS to show a fixed-size information card with dimensions, heading, course and speed, range and bearing, and CPA/TCPA.
+- **Analysis** and the help menu open from the right. The **Forecast** comparison card moves to the left when the analysis panel is open, so both can be open together. Opening or closing a panel keeps the camera, zoom and playback position. The analysis panel is closed by default. Press **F** to toggle the same flow chart, whose tables, branch arrows and current result update in place every 30 seconds of simulated time. If the window is too short, scroll inside the panel.
+- **H** is looked up by encounter type, predicted closest distance and time to the closest point. Brighter cells mean a higher estimated share of crews starting to turn within one decision step. The turn threshold is this share minus the background rate, with a lower bound of zero. The highlighted cell comes from the original bins stored in the log.
+- **D** marks the target gap for the current encounter type. For an ordinary avoidance or an urgent turn, the first choice is the smallest turn that meets the gap to all ships and complies with the rules for the limiting ship.
+- **B** checks whether the ship can return to its plan when it is off plan and takes no avoidance action in this step. A cell is highlighted only when a return draw is made. A return request is rejected if the gap after returning would be smaller than the present gap and below 0.30 nmi. When neither avoidance nor return is triggered, the middle arrow points straight to holding course.
+- Between two 30 s records, controlled ships are integrated with the ship response model used in the simulation (first-order heading response after a 30 s command delay with a turn-rate limit, first-order speed response, 5 s steps). The deviation from the record is within 0.3 m. Tracks and ship positions use the same motion model. The Recorded mode interpolates along the AIS record and draws the 3D track with one point per second.
+- In normal replay, the solid cyan line follows the path travelled by the ship's centre, and the pale blue line ahead shows the rest of the replayed track. The light dashed line extends from the initial position along the planned course. Resuming the planned course and speed does not force the ship back onto this line, so it may keep a lateral offset. In the forecast mode, the animated cyan dashed line starts at the decision position and shows the path predicted under the command selected at that moment.
+- **Forecast** shows the avoidance prediction nearest in time from the current camera. **Next decision** jumps to the next avoidance command, pauses and switches to a top-down view. The comparison card on the left shows the track after the turn by default, and **Map** offers automatic, holding the original course, the fan of candidate courses, or the chosen turn. Playing again or dragging to another time closes the command snapshot and returns to the live track. At widths of 980 pixels or less, the analysis and forecast panels are shown one at a time.
+- Ship models differ by type (container ship, bulk carrier, tanker, fishing vessel, patrol vessel, passenger ship, sailing vessel, generic small craft), and the main ship of each case has a dark blue livery. Container ships come in two sizes with separately designed container bays, bridge and funnel. At close range, the reflection of the followed ship moves with the ripples. Sea and sky share one lighting model, nearby swell and wakes share the wave height, and fine ripples are filtered by pixel footprint and playback speed. Weather, waves and foam are visual simulations for presentation and freeze when paused.
+- Camera 1 follows from directly above and behind the stern along the ship's centreline, camera 2 is on the bridge, and camera 3 can be moved freely. Drag or zoom in the top-down decision view to take over the camera.
+- Ship models are scaled to the length and beam in metres given in the scene files, and estimated values are labelled "estimated". Distant ships use a logarithmic depth buffer, so superstructures do not flicker from limited depth precision.
+- Daylight / Dawn at the top right switches the lighting, and adding `?light=morning` to the address opens the dawn light directly. Without WebGL2, the replay falls back to true-scale 2D tracks and ship markers.
 
-| 按键 | 功能 |
-| --- | --- |
-| 1 / 2 / 3 | 船尾 / 驾驶台 / 自由视角 |
-| 空格 | 播放或暂停 |
-| A / F | 预测层 / 决策面板 |
-| E / U | ECDIS 开关 / 北向上与船首向上 |
-| I | 简洁模式与详细文字 |
-| H / Esc | 隐藏或显示界面 / 退出隐藏或按层关闭面板 |
-| P / Shift + P | 当前截图规格（默认 4K） / 8K |
+| Key           | Function                                                                           |
+| ------------- | ---------------------------------------------------------------------------------- |
+| 1 / 2 / 3     | Stern / bridge / free camera                                                       |
+| Space         | Play or pause                                                                      |
+| A / F         | Forecast layer / decision panel                                                    |
+| E / U         | Toggle ECDIS / north up or head up                                                 |
+| I             | Simplified mode or detailed text                                                   |
+| H / Esc       | Hide or show the interface / leave hidden mode or close panels one layer at a time |
+| P / Shift + P | Screenshot at the current size (4K by default) / 8K                                |
 
-自由视角左键旋转、右键沿海面平移、滚轮缩放。问号菜单可选择导出尺寸及是否包含三维标记。导出不含文字控件。
+In the free camera, the left button orbits, the right button pans along the sea surface and the wheel zooms. The question-mark menu sets the export size and whether 3D markers are included. Exports do not contain text controls.
 
-## 许可
+## License
 
-代码以 [MIT 许可](LICENSE) 发布。船模、涂装和场景效果由本项目生成。轨迹数据衍生自丹麦历史 AIS 数据，适用条款见[数据与验收说明](docs/verification.md#数据来源与发布)。字体和前端组件的许可文本位于 `public/licenses`。
+The code is released under the [MIT License](LICENSE). Ship models, liveries and scene effects were created for this project. The track data are derived from Danish historical AIS data, and the applicable terms are described in the [data and verification notes](docs/verification.md#data-source-and-release). License texts for the fonts and front-end components are in `public/licenses`.
 
-## 目录与验证
+## Directory and verification
 
-| 路径 | 内容 |
-| --- | --- |
-| `src/` | TypeScript、三维渲染、相机、页面和数据解析 |
-| `public/scene/` | 仅 M12、O09，JSON 及同内容 JS 回退 |
-| `public/models/` | 8 种船型，9 套原创 glTF 船模，Meshopt 压缩 |
-| `public/media/` | 无 WebGL2 时使用的静帧和短视频 |
-| `data/` | 论文回放指标和原表 S1，用于构建校验 |
-| `tools/` | 校验、建模、浏览器测试、可选的科研数据刷新 |
-| `docs/` | 验证记录、本文截图和原导出代码许可 |
+| Path               | Contents                                                                                 |
+| ------------------ | ---------------------------------------------------------------------------------------- |
+| `src/`           | TypeScript, 3D rendering, cameras, page and data parsing                                 |
+| `public/scene/`  | M12 and O09 only, as JSON with a JS fallback of the same content                         |
+| `public/models/` | 8 ship types, 9 original glTF ship models, Meshopt compression                           |
+| `public/media/`  | Still image and short video used without WebGL2                                          |
+| `data/`          | Replay metrics from the paper and the original Table S1, used for build checks           |
+| `tools/`         | Validation, modelling, browser tests and optional research data refresh                  |
+| `docs/`          | Verification record, screenshots used here and the license of the original exporter code |
 
-`pnpm test` 独立检查数据。`pnpm build` 后可用 `pnpm smoke` 在已安装的 Chrome 中测试交互与 4K、8K 截图，`node tools/fallback.mjs` 测试降级路径，`node tools/performance.mjs` 测量帧率和资源开销。可用环境变量 `BROWSER_CHANNEL=msedge` 选择 Edge。
+`pnpm test` checks the data on its own. After `pnpm build`, `pnpm smoke` tests the interactions and the 4K and 8K screenshots in an installed Chrome, `node tools/fallback.mjs` tests the fallback path, and `node tools/performance.mjs` measures frame rate and resource use. Set the environment variable `BROWSER_CHANNEL=msedge` to use Edge.
 
-`pnpm models` 重新生成船模。运行 `node tools/media.mjs` 可从已构建的交互页面重新录制视频，需要 Chrome 和带 libx264 的 FFmpeg，可用 `FFMPEG` 环境变量指定可执行文件。录制完成后重新构建。
+`pnpm models` regenerates the ship models. `node tools/media.mjs` records the video again from the built interactive page. It needs Chrome and an FFmpeg with libx264, and the `FFMPEG` environment variable can point to the executable. Rebuild after recording.
 
-[研究数据与验收说明](docs/verification.md)
+[Research data and verification notes](docs/verification.md)
