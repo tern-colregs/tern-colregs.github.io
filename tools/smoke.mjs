@@ -306,7 +306,7 @@ try {
   assert.equal(await page.textContent('#flow-time'), 'S1 · 02:30')
   assert.equal(await page.getAttribute('.flow', 'data-path'), 'd')
   await cell('H', 1, 5)
-  assert((await page.textContent('#table-h dl')).includes('5.62%'))
+  assert((await page.textContent('#table-h dl')).includes('5.65%'))
   assert((await page.textContent('#table-h dl')).includes('5.33%'))
   await shot('decision')
   await checkOverlay('#before')

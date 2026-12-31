@@ -2,7 +2,7 @@
 
 ## Case sources
 
-This project shows only the two cases below. Their case numbers and main runs match the figures in the paper's `figures_tern`. The research-side source is the corresponding directories in `output/full/showcase/package/data`. The older `whitecap_showcase/data` contains different cases under the same names, so check the encounter number when updating.
+This project shows only the two cases below. The data were refreshed on 2026-12-31 from the revised run of the method (`full_v2`, TERN 1.1.0). The research-side source is `output/full_v2_cases/showcase/package/data`. The case numbers M12 and O09 are names of this page. The package of the revised run uses other names, so the exporter finds each case by its encounter number.
 
 | Case | Encounter number | Main run | Controlled / recorded ships | Step | Main ship avoidance / return |
 | --- | --- | --- | --- | --- | --- |
@@ -19,19 +19,19 @@ Ship appearance is illustrative. Cargo ships are mapped by length to container s
 
 ## Decision panel
 
-The table lookups and branch order follow `Policy.when`, `Policy.back`, `decide`, `select` and `check` in apagent's `src/apagent/agent.py`. The page uses the rule branches and drawn values already recorded, and neither playback nor dragging the timeline draws new random numbers. All original fields of the two cases are identical before and after the re-export.
+The table lookups and branch order follow `Policy.when`, `Policy.back`, `decide`, `select` and `check` in apagent's `src/apagent/agent.py`. The page uses the rule branches and drawn values already recorded, and neither playback nor dragging the timeline draws new random numbers. Compared with the first release, the revised method keeps an overtaking relation once it has started and leaves out ships that are already moving away. The tables H and D, the encounter types and the turn thresholds are updated accordingly. The tracks, commands and returns of all runs are unchanged, except run 4 of M12, in which S1 now turns 7° instead of 6°.
 
 - `h_dcpa_bin`, `h_tcpa_bin` and `b_plan_bin` record the bins before rounding. Indices start at 0, and −1 means no cell is highlighted at that step. Table H has 13 rows and 7 columns. Its last row starts at 1.5 nmi, and the final 30-minute tick on the horizontal axis corresponds to the model's 30.01-minute boundary. Cells are drawn at equal width following the original bins. Table B has 8 rows and 2 columns, with the columns split by whether the closest point after resuming the plan has passed.
 - The build checks, step by step, the table H probability after subtracting the background rate with a lower bound of zero, the table B request probability, the priority order of the four branches and the conditions for rejecting a return. The highlighted cell is set by the recorded row and column. Browser tests also check that boundary ticks and the highlight box align with the cells, the commands and return in M12, the rejected return in O09, and the last row and time-rounding boundaries.
-- The page shows only the sampled candidates at command times and the logged results. The full action plane cannot be recomputed from the sparse samples. The priority order of command selection and its fallback logic are executed on the research side. Neither case triggers the urgent branch.
+- The page shows only the sampled candidates at command times and the logged results. The full action plane cannot be recomputed from the sparse samples. The priority order of command selection and its fallback logic are executed on the research side. Neither case triggers the urgent branch, which starts below 0.2 nmi and 6 minutes.
 
 ## Research results
 
-`data/replay.json` takes the data for the three methods from `sets.replay` in `output/full/scene_metrics/summary.json`. The Replay part of `tern_figures/out/tab/tableS1.tex` is used to check the four statistics over 2,222 encounters. Every build compares the 12 rounded values one by one. This overall sample is reported separately from the two individual cases shown on the site.
+`data/replay.json` takes the data for the three methods from `sets.replay` in `output/full_v2/scene_metrics/summary.json`. The Replay part of `tern_figures_v2/out/tab/tableS1.tex` is used to check the four statistics over 2,222 encounters. Every build compares the 12 rounded values one by one. This overall sample is reported separately from the two individual cases shown on the site.
 
 ## Verification on the local machine
 
-Screenshots of the running page are available for the [opening view](view.jpg), the [same view with the analysis panel open](analysis.jpg), [low-angle dawn light](morning.jpg), the [predicted closest distance](cpa.jpg) and the [decision panel](decision.jpg) (1600 × 900, retaken on 2026-12-23).
+Screenshots of the running page are available for the [opening view](view.jpg), the [same view with the analysis panel open](analysis.jpg), [low-angle dawn light](morning.jpg), the [predicted closest distance](cpa.jpg) and the [decision panel](decision.jpg) (1600 × 900, retaken on 2026-12-23; the analysis, decision and return views on 2026-12-31).
 
 - Browser tests also check that the elements of the bottom bar keep their positions when ECDIS, the forecast, the analysis and the help are opened or closed, that the I key switches between simplified and detailed modes, that the U key switches ECDIS between north up and head up, and that the analysis panel updates in place between replay steps while the element under the pointer stays the same.
 

@@ -15,6 +15,7 @@ KN, NM = 1852.0 / 3600.0, 1852.0
 R_SCENE = 6 * NM
 RESP = dict(Tn=1.16, kR=2.5, tau=1.6, delay=30.0, dt=5.0)
 W = 30 * 60.0
+ENCOUNTER = {"M12": "2026-08-25#354", "O09": "2026-09-01#406"}      # the page keeps these names whatever the case is called in the package of a run
 HIST = 4                                                   # 4 steps of 30 s = 120 s of observed velocity
 
 
@@ -48,17 +49,21 @@ def main():
     a.add_argument("--case", required=True, choices=("M12", "O09"))
     a.add_argument("--source", required=True, type=Path, help="apagent research directory")
     a.add_argument("--format", choices=("json", "js", "both"), default="both")
-    a.add_argument("--run", default="full")
+    a.add_argument("--run", default="full_v2_cases", help="run whose showcase package holds the replayed case")
+    a.add_argument("--configs", default="configs_full_v2", help="settings folder of that run, inside the research directory")
     a.add_argument("--out", default=str(PROJECT / "public" / "scene"))
     o = a.parse_args()
     ROOT = o.source.resolve()
     import os
     os.environ["APAGENT_RUN"] = o.run
-    os.environ["APAGENT_CONFIGS"] = str(ROOT / "configs")
+    os.environ["APAGENT_CONFIGS"] = str(ROOT / o.configs)
     sys.path.insert(0, str(ROOT / "src"))
     from apagent.config import ROOT as DAYS
-    planes = np.load(ROOT / "output" / o.run / "showcase" / "package" / "data" / o.case / "planes.npz")
-    d = ROOT / "output" / o.run / "showcase" / "package" / "data" / o.case
+    package = ROOT / "output" / o.run / "showcase" / "package" / "data"
+    index = pd.read_csv(package / "scenes.csv").set_index("id")["case"]
+    source_case = index[ENCOUNTER[o.case]]                   # the case is found by its encounter number, not by its name
+    d = package / source_case
+    planes = np.load(d / "planes.npz")
     meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
     S = pd.read_csv(d / "ships.csv")
     T = pd.read_csv(d / "tracks.csv")
@@ -71,7 +76,7 @@ def main():
     stat = pd.read_parquet(DAYS / date / "static.parquet")
     if key.exists() and stat is not None:
         K = pd.read_csv(key)
-        K = K[K["case"] == o.case]
+        K = K[K["case"] == source_case]
         st = stat.drop_duplicates("mmsi").set_index("mmsi")
         for lab, m in zip(K["label"], K["mmsi"]):
             if m in st.index:
@@ -141,7 +146,7 @@ def main():
         from apagent import plane as ap
         from apagent.config import DT, STEP
         K = pd.read_csv(key)
-        K = K[K["case"] == o.case].set_index("label")["mmsi"].astype(int).to_dict()
+        K = K[K["case"] == source_case].set_index("label")["mmsi"].astype(int).to_dict()
         enc = int(meta["id"].split("#")[1])
         Day = ap.Day(date)
         E = ap.encounters(date).set_index("enc")
@@ -179,6 +184,10 @@ def main():
                 h = np.degrees(np.interp(t, tm, angles))
             result.append(round(float(h), 1) % 360)
         heading_ais[lab] = result
+
+    def ahead(res):
+        """Closest distances of the ships that are not yet moving away: the only ones that count (skip_passed, configs/method.json)."""
+        return [v[0] for v in res.values() if v[2] > 0]
 
     decisions = {}
     worst = 0.0
@@ -220,13 +229,13 @@ def main():
                     Q = q0[None] + v[None] * tr_[:, :1]
                     dd = np.hypot(*(tr_[:, 1:] - Q).T)
                     i = int(np.argmin(dd))
-                    dmin[lab] = (float(dd[i]), float(tr_[i, 0]), i)
+                    dmin[lab] = (float(dd[i]), float(tr_[i, 0]), i)      # i = 0: the ship is moving away
                 res[nm_] = dmin
             lim = z.limiting_ship
             chk = dict(logged_dcpa_active_nm=round(float(z.clearance_nm), 4),
                        recomputed_dcpa_active_nm=round(res["before"][lim][0] / NM, 4) if lim in res["before"] else None,
                        logged_clearance_after_nm=round(float(z.clearance_after_nm), 4),
-                       recomputed_clearance_after_nm=round(min(v[0] for v in res["after"].values()) / NM, 4) if res["after"] else None)
+                       recomputed_clearance_after_nm=round(min(ahead(res["after"])) / NM, 4) if ahead(res["after"]) else None)
             if chk["recomputed_clearance_after_nm"] is not None:
                 worst = max(worst, abs(chk["recomputed_clearance_after_nm"] - chk["logged_clearance_after_nm"]))
             item = dict(ship=s, step=k, t=k * step_s, limiting=lim, encounter=z.encounter, dcpa_nm=round(float(z.clearance_nm), 3),
@@ -286,7 +295,7 @@ def main():
             H=dict(dcpa_edges=list(DB[:-1]), tcpa_edges=list(TB[:nt + 1]), roles=roles, background=M["when_bg"],
                    rate={r: [[round(float(M["when_type"].get((d, t, r), M["when_pool"].get((d, t), M["when_base"]))), 5) for t in range(nt)] for d in range(nd)] for r in roles},
                    pool_tcpa_beyond=[round(float(M["when_pool"].get((d, nt), M["when_base"])), 5) for d in range(nd)], base=M["when_base"]),
-            D=dict(by_role={r: round(float(M["reach"]["med"][r]), 4) for r in roles}, pooled=round(float(M["reach"]["all"]), 4)),
+            D=dict(by_role={r: round(float(M["reach"]["med"][r]), 6) for r in roles}, pooled=round(float(M["reach"]["all"]), 6)),      # six decimals: the page rounds to two itself
             B=dict(mp_edges=list(RB[:-1]), rate=[[round(float(M["back"].get((d, p), M["back_base"])), 5) for p in (0, 1)] for d in range(len(RB) - 1)]),
             band_nm=BAND, urgent=dict(dcpa_nm=GUARD_D, tcpa_min=GUARD_T))
         pol = ex.Policy(M, MAIN)
@@ -294,8 +303,8 @@ def main():
         cap = []
         orig = ex.decide
 
-        def traced(pol_, rng, cmd, look, ov, psi, typ):
-            new, s_, p_act, p_back, ev_ = orig(pol_, rng, cmd, look, ov, psi, typ)
+        def traced(pol_, rng, cmd, look, ov, psi, typ, rel):
+            new, s_, p_act, p_back, ev_ = orig(pol_, rng, cmd, look, ov, psi, typ, rel)
             cap.append((cmd, new, s_, p_act, p_back, ev_))
             return new, s_, p_act, p_back, ev_
         ex.decide = traced
@@ -366,9 +375,9 @@ def main():
         raise ValueError("Exceeded 0.05 nmi tolerance")
     data = json.dumps(scene, separators=(",", ":"), allow_nan=False)
     if o.format != "js":
-        (dst / f"{o.case}.json").write_text(data, encoding="utf-8")
+        (dst / f"{o.case}.json").write_text(data, encoding="utf-8", newline="\n")
     if o.format != "json":
-        (dst / f"{o.case}.js").write_text("window.SCENE = " + data + ";\n", encoding="utf-8")
+        (dst / f"{o.case}.js").write_text("window.SCENE = " + data + ";\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
